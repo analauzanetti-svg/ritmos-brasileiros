@@ -1,0 +1,723 @@
+<!-- Carregando a fonte Fredoka, que tem um visual arredondado e super infantil/amigável -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS para um design lindo, moderno e responsivo sem complicações -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Configuração de estilo personalizada e animações fofas -->
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, #FFF5F5 0%, #F0F4FF 100%);
+        }
+        
+        /* Animação de pulo para deixar os botões vivos! */
+        .bounce-hover:hover {
+            transform: scale(1.08) rotate(-2deg);
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        /* Efeito de rotação contínua quando o sorteador estiver ativo */
+        @keyframes spin-slow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .spinning {
+            animation: spin-slow 0.4s linear infinite;
+        }
+
+        /* Efeito de pulso para simular batidas de som visualmente */
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+        .beat-active {
+            animation: beat 0.15s ease-out;
+            background-color: #FBBF24 !important; /* Amarelo brilhante */
+            box-shadow: 0 0 12px #FBBF24;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-4 md:p-8 text-slate-800 selection:bg-yellow-200">
+
+    <!-- CABEÇALHO PRINCIPAL -->
+    <header class="text-center mb-6 max-w-2xl">
+        <h1 class="text-4xl md:text-5xl font-bold text-indigo-600 drop-shadow-sm flex items-center justify-center gap-2">
+            🎵 RitmoKids! 🥁
+        </h1>
+        <p class="text-slate-600 text-lg mt-2 font-medium">
+            Brincando, cantando e batucando com os ritmos do nosso Brasil!
+        </p>
+    </header>
+
+    <!-- CONTAINER CENTRAL DO APLICATIVO -->
+    <main class="w-full max-w-4xl bg-white rounded-3xl shadow-xl p-6 md:p-8 border-4 border-indigo-200 flex flex-col gap-6">
+        
+        <!-- SEÇÃO DO SORTEADOR -->
+        <div class="flex flex-col md:flex-row items-center justify-between gap-6 bg-amber-50 p-6 rounded-2xl border-2 border-amber-200">
+            <!-- Lado Esquerdo: Botão Gigante de Sorteio -->
+            <div class="flex flex-col items-center text-center gap-3 w-full md:w-1/2">
+                <span class="text-sm font-bold text-amber-600 tracking-wider uppercase">Role a Roleta do Ritmo!</span>
+                <button id="btn-sortear" class="bounce-hover w-48 h-48 rounded-full bg-gradient-to-tr from-amber-400 to-yellow-300 border-8 border-white shadow-lg flex flex-col items-center justify-center gap-1 active:scale-95 transition-all cursor-pointer">
+                    <span id="sorteador-emoji" class="text-6xl transition-transform duration-300">🎲</span>
+                    <span class="font-bold text-amber-900 text-xl">SORTEAR!</span>
+                </button>
+                <p class="text-xs text-amber-700 max-w-xs">Clique para escolher um ritmo brasileiro aleatório para a sua turma praticar!</p>
+            </div>
+            
+            <!-- Lado Direito: Informações do Ritmo Sorteado -->
+            <div class="w-full md:w-1/2 flex flex-col gap-3 text-center md:text-left">
+                <div>
+                    <span class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-xs font-bold uppercase" id="ritmo-regiao">Região</span>
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-indigo-600 mt-2" id="ritmo-nome">Samba</h2>
+                </div>
+                <p class="text-slate-600 text-sm md:text-base" id="ritmo-desc">O coração do Brasil! Um ritmo alegre e contagiante cheio de balanço e palmas.</p>
+                
+                <!-- Guia de Como Cantarolar (Fácil para Crianças) -->
+                <div class="bg-indigo-50 border border-indigo-100 p-3 rounded-xl">
+                    <span class="text-xs font-bold text-indigo-500 uppercase block">🗣️ Como Cantarolar (Onomatopéia):</span>
+                    <span class="text-lg font-bold text-indigo-800 tracking-wide" id="ritmo-silabas">"Chic, chic, bumba-chic!"</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAINEL DE CONTROLE DE ÁUDIO -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 bg-indigo-50/50 p-6 rounded-2xl border-2 border-indigo-100 items-center">
+            
+            <!-- Botões de Play / Stop -->
+            <div class="flex items-center justify-center gap-4">
+                <button id="btn-play" class="bounce-hover px-6 py-4 bg-emerald-500 text-white rounded-2xl font-bold text-lg shadow-md flex items-center gap-2 hover:bg-emerald-600 active:scale-95 transition-all w-full justify-center">
+                    <span class="text-xl">▶️</span> Iniciar Som
+                </button>
+                <button id="btn-stop" class="bounce-hover px-6 py-4 bg-rose-500 text-white rounded-2xl font-bold text-lg shadow-md flex items-center gap-2 hover:bg-rose-600 active:scale-95 transition-all w-full justify-center opacity-50 cursor-not-allowed" disabled>
+                    <span class="text-xl">⏹️</span> Parar
+                </button>
+            </div>
+
+            <!-- Controle de Velocidade (BPM) -->
+            <div class="flex flex-col gap-2">
+                <div class="flex justify-between items-center text-sm font-bold text-slate-700">
+                    <span>🐢 Velocidade (Tempo)</span>
+                    <span class="bg-indigo-600 text-white px-2 py-0.5 rounded text-xs" id="lbl-bpm">100 BPM</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btn-bpm-menos" class="bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-extrabold w-8 h-8 rounded-lg transition-colors">-</button>
+                    <input type="range" id="slider-bpm" min="50" max="160" value="100" class="w-full accent-indigo-600 h-2 bg-indigo-200 rounded-lg appearance-none cursor-pointer">
+                    <button id="btn-bpm-mais" class="bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-extrabold w-8 h-8 rounded-lg transition-colors">+</button>
+                </div>
+            </div>
+
+            <!-- Controle de Volume -->
+            <div class="flex flex-col gap-2">
+                <div class="flex justify-between items-center text-sm font-bold text-slate-700">
+                    <span>🔊 Volume</span>
+                    <span id="lbl-volume" class="text-xs text-indigo-600">80%</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-lg">🔇</span>
+                    <input type="range" id="slider-volume" min="0" max="100" value="80" class="w-full accent-indigo-600 h-2 bg-indigo-200 rounded-lg appearance-none cursor-pointer">
+                    <span class="text-lg">🔊</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- SEQUENCIADOR VISUAL (Onde o ritmo brilha e acontece) -->
+        <div class="bg-slate-900 text-white p-6 rounded-2xl border-4 border-slate-700 shadow-inner">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-yellow-400 flex items-center gap-2">
+                    ✨ Grid de Ritmo Interativo <span class="text-xs font-normal text-slate-400">(Experimente clicar nas bolinhas para mudar o ritmo!)</span>
+                </h3>
+                <button id="btn-reset-pattern" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1 rounded-md border border-slate-700 text-slate-300">
+                    🔄 Resetar Ritmo Sorteado
+                </button>
+            </div>
+            
+            <!-- Linhas de Instrumentos -->
+            <div class="flex flex-col gap-4">
+                <!-- Linha 1: Sons Agudos (Triângulo/Agogô) -->
+                <div class="flex flex-col md:flex-row md:items-center gap-2">
+                    <div class="w-24 text-sm font-bold text-cyan-400 flex items-center gap-1">
+                        <span>🔔</span> Agudo
+                    </div>
+                    <div class="grid grid-cols-8 gap-2 flex-grow" id="grid-high">
+                        <!-- Bolinhas inseridas via JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Linha 2: Sons Médios (Chocalho/Pandeiro) -->
+                <div class="flex flex-col md:flex-row md:items-center gap-2">
+                    <div class="w-24 text-sm font-bold text-emerald-400 flex items-center gap-1">
+                        <span>🪇</span> Médio
+                    </div>
+                    <div class="grid grid-cols-8 gap-2 flex-grow" id="grid-mid">
+                        <!-- Bolinhas inseridas via JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Linha 3: Sons Graves (Zabumba/Surdo) -->
+                <div class="flex flex-col md:flex-row md:items-center gap-2">
+                    <div class="w-24 text-sm font-bold text-rose-400 flex items-center gap-1">
+                        <span>🥁</span> Grave
+                    </div>
+                    <div class="grid grid-cols-8 gap-2 flex-grow" id="grid-low">
+                        <!-- Bolinhas inseridas via JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Régua do Cursor Rítmico (Mostra onde está o pulso atual) -->
+            <div class="grid grid-cols-8 gap-2 mt-4 pl-0 md:pl-26" id="pulse-indicator-row">
+                <!-- Indicadores do pulso atual que acendem conforme toca -->
+            </div>
+        </div>
+
+        <!-- DICAS PEDAGÓGICAS PARA O PROFESSOR -->
+        <div class="bg-emerald-50 border-2 border-emerald-200 p-6 rounded-2xl">
+            <h4 class="text-lg font-bold text-emerald-800 flex items-center gap-2 mb-2">
+                💡 Dica Pedagógica para sua Aula de Música:
+            </h4>
+            <p class="text-emerald-900 text-sm md:text-base leading-relaxed" id="ritmo-pedagogia">
+                Peça para as crianças fazerem o som "Grave" batendo o pé no chão, e o som "Agudo" batendo palmas no ar!
+            </p>
+        </div>
+
+    </main>
+
+    <!-- RODAPÉ -->
+    <footer class="text-center text-slate-500 text-xs mt-6">
+        <p>Criado com carinho para professores e futuros educadores de música do Brasil 🇧🇷</p>
+        <p class="mt-1">RitmoKids • Copie, edite e compartilhe como desejar!</p>
+    </footer>
+
+    <!-- LOGICA DO APLICATIVO EM JAVASCRIPT -->
+    <script>
+        /*****************************************************************************
+         * 1. CONFIGURAÇÃO DE CORES E TEXTOS (Fácil para você alterar se desejar!)
+         * Cada ritmo possui: nome, descricao, regiao, silabas, sugestao pedagogica,
+         * bpm ideal e a matriz rítmica (8 colunas por instrumento).
+         *****************************************************************************/
+        const RITMOS = [
+            {
+                id: "samba",
+                nome: "Samba 🇧🇷",
+                regiao: "Nacional / Rio de Janeiro",
+                emoji: "💃",
+                desc: "O ritmo mais famoso do Brasil! Alegre, sincopado e com muito balanço. Excelente para trabalhar coordenação corporal.",
+                silabas: "Chi-qui-chi-qui-TUM... Chi-qui-chi-qui-TUM!",
+                pedagogia: "Peça para os alunos caminharem pela sala no andamento da música. Quando ouvirem o som do tambor GRAVE, devem dar um pulo com os dois pés juntos!",
+                bpmIdeal: 100,
+                // Som agudo = Agogô (frequências alternadas)
+                // Som médio = Chocalho constante
+                // Som grave = Surdo marcando os tempos principais e contratempos
+                patterns: {
+                    high: [true, false, true, true, false, true, false, true],
+                    mid:  [true, true, true, true, true, true, true, true],
+                    low:  [false, false, true, false, false, false, true, true]
+                }
+            },
+            {
+                id: "baiao",
+                nome: "Baião 🌵",
+                regiao: "Nordeste",
+                emoji: "🤠",
+                desc: "Criado no sertão, popularizado por Luiz Gonzaga. É o ritmo clássico da sanfona, da zabumba e do triângulo!",
+                silabas: "TUM... qui-TUM... qui-TUM... qui-TUM!",
+                pedagogia: "Diga que o Triângulo (som agudo) é uma chuvinha caindo rápido na terra seca, e a Zabumba (som grave) é o trovão. As crianças podem bater os dedos na mesa imitando chuva e bater a mão inteira no trovão!",
+                bpmIdeal: 95,
+                patterns: {
+                    high: [true, true, true, true, true, true, true, true],
+                    mid:  [false, false, false, false, false, false, false, false],
+                    low:  [true, false, false, true, true, false, false, false]
+                }
+            },
+            {
+                id: "xote",
+                nome: "Xote 🪗",
+                regiao: "Nordeste / Sul",
+                emoji: "🪵",
+                desc: "Um ritmo de dança de salão aconchegante, mais calmo e cadenciado que o Baião. Perfeito para cantarolar juntinho.",
+                silabas: "TUM... tá-qui, TUM... tá-qui",
+                pedagogia: "Xote é um ritmo de balanço suave. Peça para as crianças formarem duplas e dançarem balançando de um lado para o outro de mãos dadas, como se fossem bonecos de pano.",
+                bpmIdeal: 75,
+                patterns: {
+                    high: [true, true, false, true, true, true, false, true],
+                    mid:  [false, false, false, false, false, false, false, false],
+                    low:  [true, false, false, false, true, false, true, false]
+                }
+            },
+            {
+                id: "maracatu",
+                nome: "Maracatu 👑",
+                regiao: "Pernambuco",
+                emoji: "🦁",
+                desc: "Um cortejo real de realeza e tambores gigantes (alfaias). Forte, pesado, misterioso e cheio de energia ancestral!",
+                silabas: "TUM... tum-ba-TUM... ba-TUM!",
+                pedagogia: "Finja que a sala de aula é um desfile de reis e rainhas africanos. As crianças marcham imponentes batendo tambores imaginários gigantes no tempo da batida grave.",
+                bpmIdeal: 80,
+                patterns: {
+                    high: [true, false, true, true, false, true, true, false],
+                    mid:  [true, false, false, true, true, false, false, true],
+                    low:  [true, false, true, false, true, true, false, true]
+                }
+            },
+            {
+                id: "ijexa",
+                nome: "Ijexá 🕊️",
+                regiao: "Bahia (Origem Iorubá)",
+                emoji: "🐚",
+                desc: "Rítmica sagrada dos blocos de Afoxé. É suave, circular e transmite muita paz e espiritualidade.",
+                silabas: "Clap... clap-clap... Clap-clap!",
+                pedagogia: "Este ritmo é tocado tradicionalmente com palmas. Vamos dividir a sala em dois grupos: um grupo canta a onomatopeia bem suave e o outro faz palmas estaladas bem levinhas.",
+                bpmIdeal: 90,
+                patterns: {
+                    high: [true, false, true, false, true, false, true, true],
+                    mid:  [false, false, false, false, false, false, false, false],
+                    low:  [true, false, false, true, false, true, false, false]
+                }
+            }
+        ];
+
+        /*****************************************************************************
+         * 2. ESTADO DO APLICATIVO (Variáveis que guardam o status do jogo/som)
+         *****************************************************************************/
+        let activeRhythm = RITMOS[0]; // Ritmo ativo atual (Samba por padrão)
+        let currentBpm = activeRhythm.bpmIdeal;
+        let isPlaying = false;
+        let masterVolume = 0.8; // Volume padrão de 80%
+
+        // Estado editável dos padrões (permite o usuário criar variações)
+        let customPatterns = JSON.parse(JSON.stringify(activeRhythm.patterns));
+
+        /*****************************************************************************
+         * 3. MOTOR DE ÁUDIO (Web Audio API - Cria os sons sintéticos)
+         *****************************************************************************/
+        let audioCtx = null;
+        let mainGainNode = null;
+        let nextNoteTime = 0.0;     // Quando tocar a próxima nota/coluna
+        let currentStep = 0;        // Qual coluna de 0 a 7 está ativa agora
+        let scheduleTimerId = null; // Guardião do loop de tempo do áudio
+        
+        const scheduleAheadTime = 0.1; // Quantidade de tempo à frente para programar (segundos)
+        const lookahead = 25.0;        // Frequência de checagem do relógio (milissegundos)
+
+        // Função para inicializar o contexto de áudio somente sob ação do usuário
+        function initAudio() {
+            if (audioCtx === null) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                mainGainNode = audioCtx.createGain();
+                mainGainNode.gain.value = masterVolume;
+                mainGainNode.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // --- GERADORES DE SOM ---
+
+        // 1. Som Grave (Zabumba / Surdo)
+        function playLowDrum(time) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.connect(gain);
+            gain.connect(mainGainNode);
+            
+            osc.type = 'sine';
+            // Frequência desce rápido simulando o couro do tambor soltando ar
+            osc.frequency.setValueAtTime(120, time);
+            osc.frequency.exponentialRampToValueAtTime(55, time + 0.12);
+            
+            gain.gain.setValueAtTime(0.9, time);
+            gain.gain.exponentialRampToValueAtTime(0.01, time + 0.18);
+            
+            osc.start(time);
+            osc.stop(time + 0.2);
+        }
+
+        // 2. Som Médio (Chocalho / Pandeiro / Shaker) - Baseado em ruído
+        function playMidPerc(time) {
+            if (!audioCtx) return;
+            // Cria um buffer rápido de ruído branco de 50 milissegundos
+            const bufferSize = audioCtx.sampleRate * 0.05;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+            
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 3500; // Tom agudo/médio metálico do chocalho
+            filter.Q.value = 3.0;
+            
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.25, time);
+            gain.gain.exponentialRampToValueAtTime(0.01, time + 0.04);
+            
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(mainGainNode);
+            
+            noise.start(time);
+        }
+
+        // 3. Som Agudo (Triângulo / Agogô) - Oscilador agudo com decay curto
+        function playHighPerc(time) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.connect(gain);
+            gain.connect(mainGainNode);
+            
+            osc.type = 'triangle';
+            
+            // Frequências divertidas para o Samba (Agogô agudo/médio)
+            let freq = 1200;
+            if (activeRhythm.id === "samba") {
+                freq = (currentStep % 4 < 2) ? 1000 : 1300;
+            } else if (activeRhythm.id === "baiao" || activeRhythm.id === "xote") {
+                freq = 1500; // Triângulo brilhante
+            }
+            
+            osc.frequency.setValueAtTime(freq, time);
+            
+            gain.gain.setValueAtTime(0.35, time);
+            gain.gain.exponentialRampToValueAtTime(0.01, time + 0.08);
+            
+            osc.start(time);
+            osc.stop(time + 0.1);
+        }
+
+        // --- PROGRAMADOR DE COMPASSOS (SCHEDULER) ---
+
+        function scheduler() {
+            // Enquanto houver notas para programar antes da próxima checagem...
+            while (nextNoteTime < audioCtx.currentTime + scheduleAheadTime) {
+                scheduleNote(currentStep, nextNoteTime);
+                advanceStep();
+            }
+            scheduleTimerId = setTimeout(scheduler, lookahead);
+        }
+
+        function advanceStep() {
+            // O compasso de 2/4 ou 4/4 é dividido em 8 colunas rápidas (semicolcheias equivalentes)
+            const secondsPerBeat = 60.0 / currentBpm;
+            const stepDuration = secondsPerBeat / 4; // Cada passo dura 1/4 de tempo
+            
+            nextNoteTime += stepDuration;
+            currentStep = (currentStep + 1) % 8; // Volta para 0 após o passo 7
+        }
+
+        function scheduleNote(step, time) {
+            // Verifica o que deve tocar nesta coluna baseado no padrão
+            if (customPatterns.low[step]) {
+                playLowDrum(time);
+            }
+            if (customPatterns.mid[step]) {
+                playMidPerc(time);
+            }
+            if (customPatterns.high[step]) {
+                playHighPerc(time);
+            }
+            
+            // Sincroniza a animação visual perfeitamente com o tempo de reprodução de áudio
+            const delay = (time - audioCtx.currentTime) * 1000;
+            setTimeout(() => {
+                highlightStepInUI(step);
+            }, Math.max(0, delay));
+        }
+
+        /*****************************************************************************
+         * 4. GERENCIAMENTO VISUAL DA INTERFACE (DOM)
+         *****************************************************************************/
+        
+        // Elementos da Interface
+        const btnPlay = document.getElementById("btn-play");
+        const btnStop = document.getElementById("btn-stop");
+        const btnSortear = document.getElementById("btn-sortear");
+        const sorteadorEmoji = document.getElementById("sorteador-emoji");
+        const sliderBpm = document.getElementById("slider-bpm");
+        const lblBpm = document.getElementById("lbl-bpm");
+        const sliderVolume = document.getElementById("slider-volume");
+        const lblVolume = document.getElementById("lbl-volume");
+        const btnResetPattern = document.getElementById("btn-reset-pattern");
+        
+        // Exibição do Ritmo
+        const lblRitmoNome = document.getElementById("ritmo-nome");
+        const lblRitmoRegiao = document.getElementById("ritmo-regiao");
+        const lblRitmoDesc = document.getElementById("ritmo-desc");
+        const lblRitmoSilabas = document.getElementById("ritmo-silabas");
+        const lblRitmoPedagogia = document.getElementById("ritmo-pedagogia");
+
+        // Botões de BPM (+ e -)
+        const btnBpmMenos = document.getElementById("btn-bpm-menos");
+        const btnBpmMais = document.getElementById("btn-bpm-mais");
+
+        // Monta os botões interativos do sequenciador na tela
+        function buildSequencerGrid() {
+            const highContainer = document.getElementById("grid-high");
+            const midContainer = document.getElementById("grid-mid");
+            const lowContainer = document.getElementById("grid-low");
+            const pulseRow = document.getElementById("pulse-indicator-row");
+
+            highContainer.innerHTML = "";
+            midContainer.innerHTML = "";
+            lowContainer.innerHTML = "";
+            pulseRow.innerHTML = "";
+
+            for (let i = 0; i < 8; i++) {
+                // Criar bolinha do Agudo (High)
+                highContainer.appendChild(createGridButton('high', i, customPatterns.high[i], 'bg-cyan-500 border-cyan-400'));
+                
+                // Criar bolinha do Médio (Mid)
+                midContainer.appendChild(createGridButton('mid', i, customPatterns.mid[i], 'bg-emerald-500 border-emerald-400'));
+                
+                // Criar bolinha do Grave (Low)
+                lowContainer.appendChild(createGridButton('low', i, customPatterns.low[i], 'bg-rose-500 border-rose-400'));
+
+                // Criar indicador visual de pulso na parte inferior
+                const indicator = document.createElement("div");
+                indicator.id = `pulse-${i}`;
+                indicator.className = "h-3 rounded-full bg-slate-800 border border-slate-700 transition-all duration-100";
+                
+                // Marcação de tempos fortes para facilitar visualização musical para as crianças (1 e 5)
+                if (i === 0 || i === 4) {
+                    indicator.classList.add("border-amber-400");
+                }
+                
+                pulseRow.appendChild(indicator);
+            }
+        }
+
+        // Auxiliar para criar botões do grid
+        function createGridButton(track, index, isActive, activeColorClasses) {
+            const btn = document.createElement("button");
+            btn.className = `h-12 w-full rounded-xl border-2 cursor-pointer transition-all flex items-center justify-center font-bold text-lg `;
+            
+            // Se estiver ativo, pinta com a cor alegre do instrumento, se não, cinza escuro de fundo
+            if (isActive) {
+                btn.className += `${activeColorClasses} text-white scale-100 shadow-md`;
+                btn.innerHTML = "✨";
+            } else {
+                btn.className += `bg-slate-800 border-slate-700 text-slate-500 hover:bg-slate-700 hover:border-slate-600`;
+                btn.innerHTML = "";
+            }
+
+            // Ação de clique para o aluno mudar o ritmo de forma divertida!
+            btn.onclick = () => {
+                customPatterns[track][index] = !customPatterns[track][index];
+                
+                // Toca um áudio demonstrativo rápido ao ativar o botão manualmente
+                if (customPatterns[track][index]) {
+                    initAudio();
+                    if (track === 'high') playHighPerc(audioCtx.currentTime);
+                    if (track === 'mid') playMidPerc(audioCtx.currentTime);
+                    if (track === 'low') playLowDrum(audioCtx.currentTime);
+                }
+                
+                // Reconstrói a tela com o novo padrão alterado
+                buildSequencerGrid();
+            };
+
+            return btn;
+        }
+
+        // Ilumina a bolinha correspondente ao tempo atual do loop
+        function highlightStepInUI(step) {
+            // Apaga todos os iluminadores inferiores primeiro
+            for (let i = 0; i < 8; i++) {
+                const ind = document.getElementById(`pulse-${i}`);
+                if (ind) {
+                    ind.className = "h-3 rounded-full bg-slate-800 border border-slate-700 transition-all duration-100";
+                    if (i === 0 || i === 4) ind.classList.add("border-amber-400");
+                }
+            }
+            
+            // Ilumina o indicador da coluna ativa
+            const activeIndicator = document.getElementById(`pulse-${step}`);
+            if (activeIndicator) {
+                activeIndicator.classList.add("beat-active");
+            }
+        }
+
+        // Atualiza os textos da tela com o ritmo atual
+        function updateRhythmDisplay() {
+            lblRitmoNome.innerText = activeRhythm.nome;
+            lblRitmoRegiao.innerText = activeRhythm.regiao;
+            lblRitmoDesc.innerText = activeRhythm.desc;
+            lblRitmoSilabas.innerText = `"${activeRhythm.silabas}"`;
+            lblRitmoPedagogia.innerText = activeRhythm.pedagogia;
+
+            // Alinha a velocidade ao BPM recomendado do ritmo sorteado
+            currentBpm = activeRhythm.bpmIdeal;
+            sliderBpm.value = currentBpm;
+            lblBpm.innerText = `${currentBpm} BPM`;
+
+            // Copia o padrão de batidas do ritmo para podermos tocar e editar
+            customPatterns = JSON.parse(JSON.stringify(activeRhythm.patterns));
+            buildSequencerGrid();
+        }
+
+        /*****************************************************************************
+         * 5. BOTÃO DO SORTEADOR COM ANIMAÇÃO GIRA-GIRA
+         *****************************************************************************/
+        function sortearRitmo() {
+            // Se estiver tocando, vamos parar temporariamente
+            pararReproducao();
+
+            let sorteiosRestantes = 12; // Quantidade de vezes que vai mudar o ritmo visualmente rápido
+            let currentTempIndex = 0;
+            
+            btnSortear.disabled = true;
+            sorteadorEmoji.classList.add("spinning"); // Dá vida e giro ao emoji do botão!
+
+            // Toca um efeito sonoro festivo de sorteio acelerado
+            initAudio();
+            const startFakeSpinSound = setInterval(() => {
+                playHighPerc(audioCtx.currentTime);
+                playMidPerc(audioCtx.currentTime);
+            }, 120);
+
+            // Loop de tempo para animação de giro de opções na tela
+            const interval = setInterval(() => {
+                // Garante que o ritmo mude sequencialmente enquanto roda
+                currentTempIndex = (currentTempIndex + 1) % RITMOS.length;
+                activeRhythm = RITMOS[currentTempIndex];
+                
+                lblRitmoNome.innerText = activeRhythm.nome;
+                sorteadorEmoji.innerText = activeRhythm.emoji;
+
+                sorteiosRestantes--;
+                
+                if (sorteiosRestantes <= 0) {
+                    clearInterval(interval);
+                    clearInterval(startFakeSpinSound);
+
+                    // Escolhe um ritmo verdadeiramente aleatório no final
+                    const indexFinal = Math.floor(Math.random() * RITMOS.length);
+                    activeRhythm = RITMOS[indexFinal];
+                    
+                    // Atualiza a tela inteira com as informações finais
+                    updateRhythmDisplay();
+                    sorteadorEmoji.innerText = activeRhythm.emoji;
+                    
+                    btnSortear.disabled = false;
+                    sorteadorEmoji.classList.remove("spinning");
+
+                    // Toca uma batidinha alegre sinalizando final do sorteio
+                    setTimeout(() => {
+                        playLowDrum(audioCtx.currentTime);
+                        playHighPerc(audioCtx.currentTime + 0.1);
+                    }, 50);
+                }
+            }, 150);
+        }
+
+        /*****************************************************************************
+         * 6. CONTROLE DO METRÔNOMO / LOOP DE PLAYBACK
+         *****************************************************************************/
+        function iniciarReproducao() {
+            initAudio();
+            if (isPlaying) return;
+
+            isPlaying = true;
+            currentStep = 0;
+            nextNoteTime = audioCtx.currentTime + 0.05;
+            
+            // Inicia o motor de agendamento de áudio
+            scheduler();
+
+            // Atualiza o visual dos botões
+            btnPlay.classList.add("opacity-50", "cursor-not-allowed");
+            btnPlay.disabled = true;
+            btnStop.classList.remove("opacity-50", "cursor-not-allowed");
+            btnStop.disabled = false;
+        }
+
+        function pararReproducao() {
+            if (!isPlaying) return;
+
+            isPlaying = false;
+            clearTimeout(scheduleTimerId); // Para o relógio programador
+
+            // Limpa as luzes do sequenciador na tela
+            for (let i = 0; i < 8; i++) {
+                const ind = document.getElementById(`pulse-${i}`);
+                if (ind) {
+                    ind.className = "h-3 rounded-full bg-slate-800 border border-slate-700 transition-all duration-100";
+                    if (i === 0 || i === 4) ind.classList.add("border-amber-400");
+                }
+            }
+
+            // Atualiza botões
+            btnPlay.classList.remove("opacity-50", "cursor-not-allowed");
+            btnPlay.disabled = false;
+            btnStop.classList.add("opacity-50", "cursor-not-allowed");
+            btnStop.disabled = true;
+        }
+
+        /*****************************************************************************
+         * 7. ASSOCIAÇÃO DE EVENTOS AOS ELEMENTOS DA PÁGINA (Escutadores)
+         *****************************************************************************/
+        
+        // Botão de Play / Stop
+        btnPlay.addEventListener("click", iniciarReproducao);
+        btnStop.addEventListener("click", pararReproducao);
+
+        // Botão Sorteador
+        btnSortear.addEventListener("click", sortearRitmo);
+
+        // Resetar o Ritmo modificado pelo aluno de volta ao padrão
+        btnResetPattern.addEventListener("click", () => {
+            customPatterns = JSON.parse(JSON.stringify(activeRhythm.patterns));
+            buildSequencerGrid();
+        });
+
+        // Controles de Velocidade (Slider)
+        sliderBpm.addEventListener("input", (e) => {
+            currentBpm = parseInt(e.target.value);
+            lblBpm.innerText = `${currentBpm} BPM`;
+        });
+
+        // Botões de mais e menos velocidade para facilitar cliques pequenos no celular
+        btnBpmMenos.addEventListener("click", () => {
+            if (currentBpm > 50) {
+                currentBpm -= 5;
+                sliderBpm.value = currentBpm;
+                lblBpm.innerText = `${currentBpm} BPM`;
+            }
+        });
+
+        btnBpmMais.addEventListener("click", () => {
+            if (currentBpm < 160) {
+                currentBpm += 5;
+                sliderBpm.value = currentBpm;
+                lblBpm.innerText = `${currentBpm} BPM`;
+            }
+        });
+
+        // Controle de Volume deslizante
+        sliderVolume.addEventListener("input", (e) => {
+            masterVolume = parseFloat(e.target.value) / 100;
+            lblVolume.innerText = `${e.target.value}%`;
+            
+            // Aplica o ganho no nó mestre de áudio em tempo real se o som já estiver inicializado
+            if (mainGainNode) {
+                mainGainNode.gain.setValueAtTime(masterVolume, audioCtx.currentTime);
+            }
+        });
+
+        // INICIALIZAÇÃO INICIAL DA TELA
+        updateRhythmDisplay();
+    </script>
+</body>
+</html>
